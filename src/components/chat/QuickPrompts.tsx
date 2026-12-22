@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Sparkles } from 'lucide-react';
 
 interface QuickPromptsProps {
@@ -16,20 +17,21 @@ const PROMPTS = [
   { cmd: './contact', label: 'Contact', prompt: 'Is Harshvardhan available for full-time roles and how can I contact him?' },
 ];
 
-export const QuickPrompts = ({ onSelectPrompt, disabled }: QuickPromptsProps) => {
+const QuickPromptsComponent = ({ onSelectPrompt, disabled }: QuickPromptsProps) => {
   return (
-    <div className="py-2.5 px-3">
-      <div className="flex items-center gap-1.5 mb-2 text-[11px] font-mono text-text-muted uppercase tracking-wider">
-        <Sparkles size={11} className="text-accent-mint" />
-        <span>Quick terminal commands:</span>
+    <div className="py-2 px-3 sm:px-4">
+      <div className="flex items-center gap-1.5 mb-1.5 text-[10px] font-mono text-text-muted uppercase tracking-wider">
+        <Sparkles size={10} className="text-accent-mint" />
+        <span>Quick commands</span>
       </div>
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar mask-fade-r overscroll-contain">
+      <div className="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar mask-fade-r overscroll-contain">
         {PROMPTS.map((item, idx) => (
           <button
             key={idx}
+            type="button"
             disabled={disabled}
             onClick={() => onSelectPrompt(item.prompt)}
-            className="group flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono rounded-lg bg-bg-surface/90 hover:bg-bg-elevated border border-border/80 hover:border-accent-mint/50 text-text-secondary hover:text-text-primary transition-all duration-200 whitespace-nowrap active:scale-95 disabled:opacity-50 disabled:pointer-events-none shadow-sm"
+            className="group flex-shrink-0 flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono rounded-lg bg-bg-surface/90 hover:bg-bg-elevated border border-border/80 hover:border-accent-mint/50 text-text-secondary hover:text-text-primary transition-all duration-200 whitespace-nowrap active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed disabled:pointer-events-none shadow-sm"
           >
             <span className="text-accent-mint/80 group-hover:text-accent-mint font-semibold">$</span>
             <span>{item.cmd}</span>
@@ -42,3 +44,5 @@ export const QuickPrompts = ({ onSelectPrompt, disabled }: QuickPromptsProps) =>
     </div>
   );
 };
+
+export const QuickPrompts = memo(QuickPromptsComponent);

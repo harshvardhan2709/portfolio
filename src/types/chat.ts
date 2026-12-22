@@ -6,6 +6,7 @@ export interface ChatMessage {
   content: string;
   timestamp: number;
   isStreaming?: boolean;
+  isError?: boolean;
 }
 
 export interface ChatConfig {

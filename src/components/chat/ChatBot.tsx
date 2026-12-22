@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -12,6 +12,7 @@ import {
   Terminal,
   Maximize2,
   Minimize2,
+  Clock,
 } from 'lucide-react';
 import { ChatMessage as ChatMessageType } from '../../types/chat';
 import { ChatMessage } from './ChatMessage';
@@ -26,15 +27,13 @@ import {
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 
 const STORAGE_CHAT_KEY = 'portfolio_chat_messages_v2';
+const COOLDOWN_SECONDS = 7;
 
 const INITIAL_MESSAGE: ChatMessageType = {
   id: 'welcome-msg',
   role: 'assistant',
-  content: `Hello! 👋 I'm **AI Assistant**, powered by **Groq** high-speed LPUs. 
-
+  content: `Hello! 👋 I'm **AI Assistant**, powered by **Groq** high-speed LPUs.
 I have full context on Harshvardhan's engineering background, projects, work, and technical stack.
-
-> ⏱️ **Note to users:** Please wait **5–8 seconds** after each prompt to avoid free API rate limits and ensure smooth streaming.
 
 How can I help you explore his work today?`,
   timestamp: Date.now(),
@@ -70,6 +69,21 @@ export const ChatBot = () => {
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const cooldownEndsAtRef = useRef<number | null>(null);
+  const isSubmittingRef = useRef<boolean>(false);
+  const messagesRef = useRef<ChatMessageType[]>(messages);
+  const isStreamingRef = useRef<boolean>(isStreaming);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
+  useEffect(() => {
+    isStreamingRef.current = isStreaming;
+  }, [isStreaming]);
+
+  const isCoolingDown = cooldownSeconds > 0;
+  const isRunDisabled = isStreaming || isCoolingDown || !input.trim();
 
   // Sync api key presence
   const refreshConfig = () => {
@@ -82,14 +96,30 @@ export const ChatBot = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  // Cooldown timer interval to count down 5-8 second rate limit window
+  // Wall-clock anchored cooldown timer so re-renders never cause premature enabling or drift
   useEffect(() => {
-    if (cooldownSeconds <= 0) return;
-    const interval = setInterval(() => {
-      setCooldownSeconds((prev) => Math.max(0, prev - 1));
-    }, 1000);
+    if (!isCoolingDown) return;
+
+    const updateRemaining = () => {
+      const endAt = cooldownEndsAtRef.current;
+      if (!endAt) {
+        setCooldownSeconds(0);
+        return;
+      }
+      const remainingMs = endAt - Date.now();
+      if (remainingMs <= 0) {
+        cooldownEndsAtRef.current = null;
+        setCooldownSeconds(0);
+      } else {
+        const nextSeconds = Math.ceil(remainingMs / 1000);
+        setCooldownSeconds((prev) => (prev === nextSeconds ? prev : nextSeconds));
+      }
+    };
+
+    updateRemaining();
+    const interval = setInterval(updateRemaining, 250);
     return () => clearInterval(interval);
-  }, [cooldownSeconds]);
+  }, [isCoolingDown]);
 
   // Listen for Escape key to close terminal
   useEffect(() => {
@@ -126,8 +156,10 @@ export const ChatBot = () => {
   }, [isOpen]);
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+    if (!showScrollBottom) {
+      scrollToBottom(isStreaming ? 'auto' : 'smooth');
+    }
+  }, [messages, isStreaming, showScrollBottom]);
 
   const handleScroll = () => {
     if (!messagesContainerRef.current) return;
@@ -136,30 +168,39 @@ export const ChatBot = () => {
     setShowScrollBottom(!isAtBottom);
   };
 
-  const handleSendMessage = async (userText: string) => {
+  const handleSendMessage = useCallback(async (userText: string) => {
     const trimmed = userText.trim();
-    if (!trimmed || isStreaming) return;
+    const isStillCoolingDown =
+      cooldownEndsAtRef.current !== null && Date.now() < cooldownEndsAtRef.current;
 
+    if (!trimmed || isStreamingRef.current || isSubmittingRef.current || isStillCoolingDown) {
+      return;
+    }
+
+    isSubmittingRef.current = true;
+    isStreamingRef.current = true;
     setShowWelcomeTooltip(false);
     setInput('');
+    setShowScrollBottom(false);
 
+    const timestamp = Date.now();
     const userMessage: ChatMessageType = {
-      id: `usr-${Date.now()}`,
+      id: `usr-${timestamp}`,
       role: 'user',
       content: trimmed,
-      timestamp: Date.now(),
+      timestamp,
     };
 
-    const assistantMsgId = `ast-${Date.now()}`;
+    const assistantMsgId = `ast-${timestamp}`;
     const initialAssistantMsg: ChatMessageType = {
       id: assistantMsgId,
       role: 'assistant',
       content: '',
-      timestamp: Date.now(),
+      timestamp,
       isStreaming: true,
     };
 
-    const updatedHistory = [...messages, userMessage];
+    const updatedHistory = [...messagesRef.current, userMessage];
     setMessages([...updatedHistory, initialAssistantMsg]);
     setIsStreaming(true);
 
@@ -179,9 +220,19 @@ export const ChatBot = () => {
       });
     } catch (err: unknown) {
       if ((err as Error)?.name !== 'AbortError') {
+        const errorText = err instanceof Error ? err.message : 'Unexpected execution error.';
         console.error('Chat error:', err);
+        setMessages((prev) =>
+          prev.map((msg) =>
+            msg.id === assistantMsgId
+              ? { ...msg, content: `Error: ${errorText}`, isError: true }
+              : msg
+          )
+        );
       }
     } finally {
+      isSubmittingRef.current = false;
+      isStreamingRef.current = false;
       setIsStreaming(false);
       setMessages((prev) =>
         prev.map((msg) =>
@@ -189,15 +240,17 @@ export const ChatBot = () => {
         )
       );
       abortControllerRef.current = null;
-      setCooldownSeconds(7);
+      cooldownEndsAtRef.current = Date.now() + COOLDOWN_SECONDS * 1000;
+      setCooldownSeconds(COOLDOWN_SECONDS);
     }
-  };
+  }, []);
 
   const handleStopStreaming = () => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
       abortControllerRef.current = null;
     }
+    isStreamingRef.current = false;
     setIsStreaming(false);
   };
 
@@ -209,7 +262,9 @@ export const ChatBot = () => {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      handleSendMessage(input);
+      if (!isRunDisabled) {
+        handleSendMessage(input);
+      }
     }
   };
 
@@ -336,13 +391,13 @@ export const ChatBot = () => {
                   </div>
 
                   {/* Center: Terminal Tab & Status */}
-                  <div className="flex items-center gap-2.5 px-3 py-1 rounded-xl bg-bg-elevated/50 border border-border/50">
-                    <Terminal size={14} className="text-accent-mint" />
-                    <span className="font-mono text-xs text-text-primary tracking-wide">
-                      harshvardhan@groq-terminal: ~ (bash)
+                  <div className="flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-xl bg-bg-elevated/50 border border-border/50 min-w-0 mx-2">
+                    <Terminal size={13} className="text-accent-mint flex-shrink-0" />
+                    <span className="font-mono text-[11px] sm:text-xs text-text-primary tracking-wide truncate">
+                      harshvardhan@groq-terminal<span className="hidden sm:inline">: ~</span>
                     </span>
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-accent/20 border border-accent-mint/30 text-accent-mint uppercase font-semibold">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
+                    <span className="hidden md:inline font-mono text-[10px] px-1.5 py-0.5 rounded bg-accent/20 border border-accent-mint/30 text-accent-mint uppercase font-semibold flex-shrink-0">
                       Groq LPU
                     </span>
                   </div>
@@ -398,52 +453,56 @@ export const ChatBot = () => {
                 </div>
 
                 {/* Message Stream Body */}
-                <div
-                  ref={messagesContainerRef}
-                  onScroll={handleScroll}
-                  className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 select-text font-sans scroll-smooth"
-                >
-                  {messages.map((msg) => (
-                    <ChatMessage key={msg.id} message={msg} />
-                  ))}
+                <div className="relative flex-1 min-h-0 flex flex-col">
+                  <div
+                    ref={messagesContainerRef}
+                    onScroll={handleScroll}
+                    className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3.5 sm:px-6 py-3 select-text font-sans scroll-smooth"
+                  >
+                    {messages.map((msg) => (
+                      <ChatMessage key={msg.id} message={msg} />
+                    ))}
 
-                  {isStreaming && messages[messages.length - 1]?.role !== 'assistant' && (
-                    <div className="flex items-center gap-2.5 my-3 text-xs text-text-muted font-mono animate-pulse">
-                      <Bot size={15} className="text-accent-mint" />
-                      <span>❯ Groq executing query and streaming response...</span>
-                    </div>
+                    {isStreaming && messages[messages.length - 1]?.role !== 'assistant' && (
+                      <div className="flex items-center gap-2.5 my-2.5 text-xs text-text-muted font-mono animate-pulse">
+                        <Bot size={15} className="text-accent-mint" />
+                        <span>❯ Executing query…</span>
+                      </div>
+                    )}
+
+                    <div ref={messagesEndRef} />
+                  </div>
+
+                  {/* Scroll-to-bottom Floating Button */}
+                  {showScrollBottom && (
+                    <button
+                      type="button"
+                      onClick={() => scrollToBottom('smooth')}
+                      className="absolute right-4 sm:right-6 bottom-3 p-2 rounded-full bg-bg-surface/95 border border-border shadow-lg text-text-muted hover:text-text-primary transition-all duration-200 hover:scale-105"
+                      title="Scroll to latest output"
+                      aria-label="Scroll to bottom"
+                    >
+                      <ArrowDown size={15} />
+                    </button>
                   )}
-
-                  <div ref={messagesEndRef} />
                 </div>
 
-                {/* Scroll-to-bottom Floating Button */}
-                {showScrollBottom && (
-                  <button
-                    onClick={() => scrollToBottom('smooth')}
-                    className="absolute right-6 bottom-36 p-2 rounded-full bg-bg-surface/90 border border-border shadow-lg text-text-muted hover:text-text-primary transition-all duration-200 hover:scale-105"
-                    title="Scroll to latest output"
-                    aria-label="Scroll to bottom"
-                  >
-                    <ArrowDown size={15} />
-                  </button>
-                )}
-
-
                 {/* Terminal Command Quick Chips */}
-                <div className="border-b border-border/40 bg-bg-primary/25 backdrop-blur-md">
+                <div className="border-t border-border/40 bg-bg-primary/25 backdrop-blur-md flex-shrink-0">
                   <QuickPrompts
-                    disabled={isStreaming}
-                    onSelectPrompt={(prompt) => handleSendMessage(prompt)}
+                    disabled={isStreaming || isCoolingDown}
+                    onSelectPrompt={handleSendMessage}
                   />
                 </div>
 
                 {/* Terminal Input Command Line */}
-                <div className="p-3.5 sm:p-4 border-t border-border/60 bg-bg-surface/40 backdrop-blur-xl">
+                <div className="p-3 sm:p-4 border-t border-border/60 bg-bg-surface/40 backdrop-blur-xl flex-shrink-0">
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
-                      handleSendMessage(input);
+                      if (!isRunDisabled) {
+                        handleSendMessage(input);
+                      }
                     }}
                     className="relative flex items-center gap-2"
                   >
@@ -452,14 +511,14 @@ export const ChatBot = () => {
                       <span>guest@portfolio:~$</span>
                     </div>
 
-                    <div className="relative flex-1">
+                    <div className="relative flex-1 min-w-0">
                       <textarea
                         ref={inputRef}
                         rows={1}
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={handleKeyDown}
-                        placeholder="Type a query or terminal command (e.g. 'What are your top projects?')..."
+                        placeholder="Type a query (e.g. 'What are your top projects?')..."
                         className="w-full max-h-32 min-h-[44px] px-3.5 py-2.5 text-sm font-sans rounded-xl bg-bg-elevated border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-mint resize-none transition-colors"
                       />
                     </div>
@@ -468,53 +527,84 @@ export const ChatBot = () => {
                       <button
                         type="button"
                         onClick={handleStopStreaming}
-                        className="h-[44px] px-4 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 hover:bg-red-500/25 transition-colors flex items-center gap-1.5 text-xs font-mono flex-shrink-0 shadow-sm"
+                        className="h-[44px] px-3.5 sm:px-4 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 hover:bg-red-500/25 transition-colors flex items-center gap-1.5 text-xs font-mono flex-shrink-0 shadow-sm"
                         title="Cancel execution"
                         aria-label="Cancel execution"
                       >
-                        <StopCircle size={17} />
+                        <StopCircle size={16} />
                         <span className="hidden sm:inline">Stop</span>
                       </button>
                     ) : (
                       <button
                         type="submit"
-                        disabled={!input.trim()}
-                        className="h-[44px] px-4 sm:px-5 rounded-xl bg-accent hover:bg-accent-light text-white disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center gap-1.5 text-xs font-medium flex-shrink-0 shadow-sm"
-                        title="Send query"
-                        aria-label="Send query"
+                        disabled={isRunDisabled}
+                        aria-disabled={isRunDisabled}
+                        className="h-[44px] min-w-[44px] px-3.5 sm:px-4 rounded-xl bg-accent hover:bg-accent-light text-white border border-transparent disabled:bg-bg-elevated disabled:border-border disabled:text-text-muted disabled:opacity-60 disabled:cursor-not-allowed disabled:shadow-none transition-all flex items-center justify-center gap-1.5 text-xs font-mono font-medium flex-shrink-0 shadow-sm"
+                        title={
+                          isCoolingDown
+                            ? `Please wait ${cooldownSeconds}s before running again`
+                            : 'Run query'
+                        }
+                        aria-label={
+                          isCoolingDown
+                            ? `Run unavailable, wait ${cooldownSeconds} seconds`
+                            : 'Run query'
+                        }
                       >
-                        <Send size={15} />
-                        <span className="hidden sm:inline">Run</span>
+                        {isCoolingDown ? (
+                          <>
+                            <Clock size={14} className="text-accent-mint flex-shrink-0" />
+                            <span>{cooldownSeconds}s</span>
+                          </>
+                        ) : (
+                          <>
+                            <Send size={14} className="flex-shrink-0" />
+                            <span className="hidden sm:inline">Run</span>
+                          </>
+                        )}
                       </button>
                     )}
                   </form>
 
-                  {/* Terminal Footer Info */}
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-text-muted font-mono px-1">
-                    <div className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-accent-mint" />
-                      <span>Press <kbd className="px-1 py-0.5 rounded bg-bg-elevated border border-border text-[10px] text-text-secondary">Enter ↵</kbd> to execute • <kbd className="px-1 py-0.5 rounded bg-bg-elevated border border-border text-[10px] text-text-secondary">Esc</kbd> to close</span>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <span className="text-accent-mint">⏱️</span>
+                  {/* Compact Terminal Footer Status Bar */}
+                  <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-text-muted font-mono px-1 select-none">
+                    <div className="flex items-center gap-1.5 truncate">
                       <span>
-                        <strong className="text-text-primary">NOTE:</strong> Please wait <span className="text-accent-mint font-semibold">5–8 seconds</span> after each prompt to avoid free API rate limits.
+                        Press{' '}
+                        <kbd className="px-1 py-0.5 rounded bg-bg-elevated border border-border text-[10px] text-text-secondary">
+                          Enter ↵
+                        </kbd>{' '}
+                        to run
                       </span>
-
-                      {/* Rate limit note alert */}
-                      <div className="flex items-center justify-between px-4 sm:px-6 py-2 bg-bg-elevated/40 border-t border-b border-border/60 text-[11px] font-mono text-text-secondary select-none">
-                        {cooldownSeconds > 0 ? (
-                          <span className="px-2 py-0.5 rounded-full bg-accent/20 border border-accent-mint/30 text-accent-mint text-[10px] font-semibold animate-pulse flex-shrink-0">
-                            Wait: {cooldownSeconds}s
-                          </span>
-                        ) : (
-                          <span className="hidden sm:inline-flex text-[10px] text-text-muted items-center gap-1.5 flex-shrink-0">
-                            <span className="w-1.5 h-1.5 rounded-full bg-accent-mint" /> Ready
-                          </span>
-                        )}
-                      </div>
+                      <span className="hidden sm:inline text-border">•</span>
+                      <span className="hidden sm:inline">
+                        <kbd className="px-1 py-0.5 rounded bg-bg-elevated border border-border text-[10px] text-text-secondary">
+                          Shift+Enter
+                        </kbd>{' '}
+                        newline
+                      </span>
                     </div>
+
+                    {isStreaming ? (
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-accent/15 border border-accent-mint/30 text-accent-mint text-[10px] font-semibold flex-shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-accent-mint animate-pulse" />
+                        Running…
+                      </span>
+                    ) : isCoolingDown ? (
+                      <span
+                        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[10px] font-semibold flex-shrink-0"
+                        role="status"
+                        aria-live="polite"
+                      >
+                        <Clock size={10} />
+                        Cooldown: {cooldownSeconds}s
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 text-[10px] text-text-muted flex-shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                        Ready
+                      </span>
+                    )}
                   </div>
                 </div>
               </motion.div>
