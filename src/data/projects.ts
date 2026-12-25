@@ -8,7 +8,7 @@ export interface Project {
   description: string;
   tags: string[];
   features: string[];
-  github: string;
+  github?: string;
   demo?: string;
   featured?: boolean;
   year: string;
@@ -147,6 +147,31 @@ export const PROJECTS: Project[] = [
       'Full game session state persistence via AsyncStorage after every turn and mutation',
     ],
     github: 'https://github.com/harshvardhan2709/monopoly-bank',
+    year: '2026',
+  },
+  {
+    title: 'Urban Plate – Restaurant Billing & POS System',
+    subtitle: 'Full-Stack · Restaurant POS · React.js · Node.js · Express.js · MongoDB',
+    category: 'Full-Stack Web',
+    problem: 'Restaurants need a streamlined, commercial-grade billing and POS system to manage dining tables, orders, split payments, and compliant GST invoicing.',
+    solution: 'Built a commercial-grade Restaurant Billing and Point of Sale (POS) application with dual-role authentication, dining table and order management, automated 5% GST calculations, thermal receipt printing, and financial analytics.',
+    impact: 'Streamlines end-to-end restaurant operations from order processing and flexible payment settlement to CSV sales report exports and role-based access control.',
+    description: 'A commercial-grade Restaurant Billing and Point of Sale (POS) application designed for restaurant operations. It provides streamlined billing, dining table management, order processing, flexible payment settlement, and automated Indian GST calculations.',
+    tags: ['React.js', 'Vite', 'Tailwind CSS', 'Node.js', 'Express.js', 'MongoDB', 'Mongoose', 'JWT Authentication', 'Axios', 'Recharts'],
+    features: [
+      'Dual-role authentication (Admin and Cashier)',
+      'Restaurant floor and table management',
+      'Dine-in and takeaway order management',
+      'Dynamic menu and item management',
+      'Automated 5% GST calculation (2.5% CGST + 2.5% SGST)',
+      'Multiple payment methods: Cash, UPI, Card, and Split Payment',
+      'Thermal invoice printing (80mm receipts)',
+      'Bill history and invoice management',
+      'Financial analytics and sales reporting',
+      'CSV sales report export',
+      'Role-based access control and backend security',
+    ],
+    demo: 'https://restaurant-billing-self.vercel.app/login',
     year: '2026',
   },
 ];

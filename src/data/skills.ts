@@ -6,19 +6,34 @@ export interface SkillCategory {
 
 export const SKILL_CATEGORIES: SkillCategory[] = [
   {
-    title: 'Languages',
-    icon: 'terminal',
-    skills: ['JavaScript', 'TypeScript', 'Java', 'Python', 'SQL'],
-  },
-  {
-    title: 'Backend',
-    icon: 'server',
-    skills: ['Node.js', 'Express.js', 'RESTful APIs', 'JWT Authentication', 'MVC Architecture'],
-  },
-  {
-    title: 'Frontend & Mobile',
+    title: 'Frontend Development',
     icon: 'layout',
-    skills: ['React.js', 'React Native', 'HTML5', 'CSS3', 'Tailwind CSS', 'NativeWind', 'Material UI'],
+    skills: ['React.js', 'HTML5', 'CSS3', 'JavaScript', 'TypeScript', 'Tailwind CSS', 'Material UI', 'Vite'],
+  },
+  {
+    title: 'Backend Development & APIs',
+    icon: 'server',
+    skills: ['Node.js', 'Express.js', 'Python', 'RESTful APIs', 'JWT Authentication', 'MVC Architecture', 'Java Backend Fundamentals', 'Django (basic familiarity)'],
+  },
+  {
+    title: 'Mobile Development',
+    icon: 'smartphone',
+    skills: ['React Native', 'Expo', 'NativeWind', 'Zustand'],
+  },
+  {
+    title: 'Databases',
+    icon: 'database',
+    skills: ['MongoDB', 'Mongoose', 'MySQL', 'SQLite', 'Oracle'],
+  },
+  {
+    title: 'Programming Languages',
+    icon: 'terminal',
+    skills: ['JavaScript', 'TypeScript', 'Python', 'Java', 'SQL'],
+  },
+  {
+    title: 'Developer Tools',
+    icon: 'wrench',
+    skills: ['Git', 'GitHub', 'Postman', 'Axios'],
   },
   {
     title: 'AI / GenAI',
@@ -26,19 +41,9 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     skills: ['LLM API Integration', 'Groq', 'Llama 3.3', 'Prompt Engineering'],
   },
   {
-    title: 'Databases',
-    icon: 'database',
-    skills: ['MongoDB', 'MySQL', 'SQLite', 'Oracle'],
-  },
-  {
     title: 'Blockchain & Web3',
     icon: 'link',
     skills: ['Solidity (ERC-1155)', 'Hardhat', 'IPFS'],
-  },
-  {
-    title: 'Tools & Platforms',
-    icon: 'wrench',
-    skills: ['Git', 'GitHub', 'Postman', 'Expo'],
   },
   {
     title: 'Core Concepts',

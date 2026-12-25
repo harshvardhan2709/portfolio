@@ -49,7 +49,6 @@ html.light {
     background-color: rgb(var(--bg-primary));
     color: rgb(var(--text-primary));
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   body {
@@ -205,6 +204,41 @@ html.light {
     backdrop-filter: blur(32px) saturate(1.8);
     border: 1px solid rgba(27, 67, 50, 0.25);
     box-shadow: 0 30px 100px -20px rgba(0, 0, 0, 0.35), 0 0 45px rgba(45, 106, 79, 0.15);
+  }
+}
+
+.theme-icon {
+  display: grid;
+}
+
+.theme-icon > svg {
+  grid-area: 1 / 1;
+  transition-property: none;
+}
+
+.light .theme-icon > svg:first-child,
+.dark .theme-icon > svg:last-child {
+  opacity: 0;
+  scale: 0.65;
+  rotate: -50deg;
+  pointer-events: none;
+}
+
+.dark .theme-icon > svg:last-child {
+  rotate: 50deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-icon > svg {
+    transition: opacity 240ms ease-in-out, scale 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      rotate 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms ease-out;
+  }
+
+  html.theme-fade,
+  html.theme-fade :where(:not(.theme-icon > svg, .transition-transform, .transition-opacity, .transition-all)) {
+    transition-property: background-color, color, border-color, outline-color, fill, stroke, box-shadow;
+    transition-duration: 340ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 

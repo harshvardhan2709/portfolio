@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 type Theme = 'dark' | 'light';
@@ -20,6 +20,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 const THEME_STORAGE_KEY = 'portfolio-theme';
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const fadeTimer = useRef<number>();
   const [theme, setTheme] = useState<Theme>(() => {
     try {
       if (localStorage.getItem('portfolio-theme-v2')) {
@@ -58,14 +59,18 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const toggleTheme = (event?: ToggleThemeEvent) => {
     const nextTheme: Theme = theme === 'dark' ? 'light' : 'dark';
 
-    const doc = typeof document !== 'undefined' ? (document as any) : null;
-    const isReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // Direct toggle if startViewTransition is unsupported or motion is reduced
-    if (!doc?.startViewTransition || isReducedMotion) {
+    const root = document.documentElement;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setTheme(nextTheme);
+      return;
+    }
+
+    // Only enable the fallback fade on a user action, never during startup.
+    if (!document.startViewTransition) {
+      window.clearTimeout(fadeTimer.current);
+      root.classList.add('theme-fade');
+      setTheme(nextTheme);
+      fadeTimer.current = window.setTimeout(() => root.classList.remove('theme-fade'), 400);
       return;
     }
 
@@ -105,10 +110,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       Math.max(y, window.innerHeight - y)
     );
 
-    const transition = doc.startViewTransition(() => {
+    const transition = document.startViewTransition(() => {
+      const running = new Set(document.getAnimations());
       flushSync(() => {
         setTheme(nextTheme);
-        const root = document.documentElement;
         if (nextTheme === 'light') {
           root.classList.add('light');
           root.classList.remove('dark');
@@ -117,22 +122,33 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           root.classList.remove('light');
         }
       });
+
+      // Reveal the final palette, without interrupting transforms or other motion.
+      for (const animation of document.getAnimations()) {
+        if (running.has(animation) || !(animation instanceof CSSTransition)) continue;
+        if (/color$|^(fill|stroke|box-shadow)$/.test(animation.transitionProperty)) {
+          animation.finish();
+        }
+      }
     });
 
     transition.ready.then(() => {
-      document.documentElement.animate(
+      root.animate(
         {
+          opacity: [0, 1],
           clipPath: [
             `circle(0px at ${x}px ${y}px)`,
             `circle(${endRadius}px at ${x}px ${y}px)`,
           ],
         },
         {
-          duration: 650,
-          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          duration: 560,
+          easing: 'cubic-bezier(0.32, 0.08, 0.2, 1)',
           pseudoElement: '::view-transition-new(root)',
         }
       );
+    }, () => {
+      // A second toggle or a hidden tab can skip the reveal after the update.
     });
   };
 

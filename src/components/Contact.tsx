@@ -33,7 +33,7 @@ const Contact = () => {
           index="06"
           label="Contact"
           title="Let's build something"
-          description="Open to full-time roles, software engineering opportunities, and project collaborations."
+          description="Get in touch about selected opportunities in web and mobile development."
         />
 
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-16">

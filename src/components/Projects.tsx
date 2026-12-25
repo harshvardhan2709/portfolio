@@ -7,16 +7,18 @@ import { PROJECTS, type Project } from '../data/projects';
 function ProjectLinks({ project }: { project: Project }) {
   return (
     <div className="flex flex-wrap items-center gap-3 pt-2">
-      <a
-        href={project.github}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border hover:border-accent-mint/50 bg-bg-surface hover:bg-bg-elevated font-mono text-label uppercase text-text-secondary hover:text-accent-mint transition-all duration-300"
-      >
-        <Github size={14} />
-        <span>Source</span>
-        <ArrowUpRight size={13} />
-      </a>
+      {project.github && (
+        <a
+          href={project.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border hover:border-accent-mint/50 bg-bg-surface hover:bg-bg-elevated font-mono text-label uppercase text-text-secondary hover:text-accent-mint transition-all duration-300"
+        >
+          <Github size={14} />
+          <span>Source</span>
+          <ArrowUpRight size={13} />
+        </a>
+      )}
       {project.demo && (
         <a
           href={project.demo}
@@ -135,6 +137,7 @@ function ArchiveRow({
   startIndex?: number;
 }) {
   const [ref, isInView] = useInView<HTMLDivElement>();
+  const href = project.github || project.demo;
 
   return (
     <motion.div
@@ -145,11 +148,11 @@ function ArchiveRow({
       className="group relative border-t border-border last:border-b"
     >
       <a
-        href={project.github}
+        href={href}
         target="_blank"
         rel="noopener noreferrer"
         className="grid grid-cols-[2.5rem_1fr_auto] sm:grid-cols-[3rem_1fr_auto_auto] items-center gap-4 sm:gap-6 py-5 sm:py-6 px-3 -mx-3 rounded-xl hover:bg-bg-surface/70 transition-all duration-300"
-        aria-label={`${project.title} — view repository`}
+        aria-label={`${project.title} — ${project.github ? 'view repository' : 'view live demo'}`}
       >
         <span className="font-mono text-caption text-accent-mint/50 group-hover:text-accent-mint transition-colors">
           {String(index + startIndex).padStart(2, '0')}
@@ -166,8 +169,14 @@ function ArchiveRow({
           {project.year}
         </span>
         <span className="font-mono text-label uppercase text-text-muted group-hover:text-accent-mint transition-colors duration-300 flex items-center gap-1.5 flex-shrink-0">
-          <Github size={13} className="sm:hidden" />
-          <span className="hidden sm:inline">Code</span>
+          {project.github ? (
+            <>
+              <Github size={13} className="sm:hidden" />
+              <span className="hidden sm:inline">Code</span>
+            </>
+          ) : (
+            <span className="hidden sm:inline">Demo</span>
+          )}
           <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
         </span>
       </a>

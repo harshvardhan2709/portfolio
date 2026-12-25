@@ -11,43 +11,48 @@ interface SkillGroup {
 const GROUPS: SkillGroup[] = [
   {
     index: '4.1',
-    title: 'Languages',
-    skills: ['JavaScript', 'TypeScript', 'Java', 'Python', 'SQL'],
+    title: 'Frontend Development',
+    skills: ['React.js', 'HTML5', 'CSS3', 'JavaScript', 'TypeScript', 'Tailwind CSS', 'Material UI', 'Vite'],
   },
   {
     index: '4.2',
-    title: 'Frontend & Mobile',
-    skills: ['React.js', 'React Native', 'NativeWind', 'Zustand', 'HTML5', 'CSS3', 'Tailwind CSS', 'Material UI'],
+    title: 'Backend Development & APIs',
+    skills: ['Node.js', 'Express.js', 'Python', 'RESTful APIs', 'JWT Authentication', 'MVC Architecture', 'Java Backend Fundamentals', 'Django (basic familiarity)'],
   },
   {
     index: '4.3',
-    title: 'Backend & APIs',
-    skills: ['Node.js', 'Express.js', 'RESTful APIs', 'JWT Authentication', 'MVC Architecture', 'Java Backend Fundamentals'],
+    title: 'Mobile Development',
+    skills: ['React Native', 'Expo', 'NativeWind', 'Zustand'],
   },
   {
     index: '4.4',
+    title: 'Databases',
+    skills: ['MongoDB', 'Mongoose', 'MySQL', 'SQLite', 'Oracle'],
+  },
+  {
+    index: '4.5',
+    title: 'Programming Languages',
+    skills: ['JavaScript', 'TypeScript', 'Python', 'Java', 'SQL'],
+  },
+  {
+    index: '4.6',
+    title: 'Developer Tools',
+    skills: ['Git', 'GitHub', 'Postman', 'Axios'],
+  },
+  {
+    index: '4.7',
     title: 'AI / GenAI',
     skills: ['LLM API Integration', 'Groq', 'Llama 3.3', 'Prompt Engineering'],
   },
   {
-    index: '4.5',
-    title: 'Databases',
-    skills: ['MongoDB', 'MySQL', 'SQLite', 'Oracle'],
-  },
-  {
-    index: '4.6',
+    index: '4.8',
     title: 'Blockchain & Web3',
     skills: ['Solidity (ERC-1155)', 'Hardhat', 'IPFS'],
   },
   {
-    index: '4.7',
+    index: '4.9',
     title: 'Core Concepts',
     skills: ['OOP', 'DBMS', 'Database Design', 'SDLC', 'Agile', 'DSA'],
-  },
-  {
-    index: '4.8',
-    title: 'Tools & Platforms',
-    skills: ['Git', 'GitHub', 'Postman', 'Expo'],
   },
 ];
 
@@ -95,7 +100,7 @@ const Skills = () => {
           index="04"
           label="Skills"
           title="Tools of the trade"
-          description="The technologies I reach for across the stack — production-tested tools and frameworks."
+          description="The tools and technologies I use to build full-stack web and mobile applications."
         />
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">

@@ -53,7 +53,7 @@ const Hero = () => {
       >
         <span className="h-16 w-px bg-border" />
         <span className="font-mono text-label uppercase text-text-muted [writing-mode:vertical-rl] tracking-[0.2em]">
-          Full-stack engineer — Pune, India
+          Software Developer — Pune, India
         </span>
         <span className="h-16 w-px bg-border" />
       </div>

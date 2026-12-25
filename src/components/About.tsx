@@ -1,20 +1,21 @@
 import { SectionHeading } from './ui/SectionHeading';
 import { AnimatedSection } from './ui/AnimatedSection';
+import { EXPERIENCES } from '../data/experience';
 import { PROJECTS } from '../data/projects';
 
 const HIGHLIGHTS = [
-  { label: 'Frontend & Mobile', value: 'React.js · React Native · TypeScript' },
-  { label: 'Backend', value: 'Node.js · Express.js · REST APIs · JWT / RBAC' },
+  { label: 'Frontend & Mobile', value: 'React.js · JavaScript · TypeScript · React Native · Expo' },
+  { label: 'Backend', value: 'Node.js · Express.js · Python · REST APIs' },
+  { label: 'Databases', value: 'MongoDB · SQL · MySQL · SQLite · Oracle' },
   { label: 'AI & GenAI', value: 'Groq · Llama 3.3 · LLM API Integration · Prompt Eng.' },
-  { label: 'Databases', value: 'MongoDB · MySQL · SQLite · Oracle' },
-  { label: 'Web3 & Blockchain', value: 'Solidity (ERC-1155) · Hardhat · IPFS' },
+  { label: 'Blockchain project', value: 'Solidity (ERC-1155) · Hardhat · IPFS' },
 ];
 
 const STATS = [
-  { value: '12', label: 'Months interned' },
-  { value: '2', label: 'Companies' },
-  { value: `${PROJECTS.length}`, label: 'Projects shipped' },
-  { value: '15+', label: 'Technologies' },
+  { value: EXPERIENCES.filter((job) => job.current).length, label: 'Current roles' },
+  { value: new Set(EXPERIENCES.map((job) => job.company)).size, label: 'Companies' },
+  { value: PROJECTS.length, label: 'Projects Featured' },
+  { value: EXPERIENCES.filter((job) => job.type === 'internship' && !job.current).length, label: 'Past internships' },
 ];
 
 const About = () => {
@@ -32,32 +33,30 @@ const About = () => {
           <div className="lg:col-span-7">
             <AnimatedSection delay={0.1}>
               <p className="font-serif text-2xl sm:text-3xl leading-[1.4] text-text-primary mb-8">
-                I build scalable web and mobile applications — from{' '}
-                <span className="italic text-accent-mint">React interfaces</span> to{' '}
-                <span className="italic text-accent-mint">Node.js APIs</span>, databases, and{' '}
-                <span className="italic text-accent-mint">blockchain smart contracts</span>.
+                I build full-stack web and mobile applications with{' '}
+                <span className="italic text-accent-mint">React.js</span>,{' '}
+                <span className="italic text-accent-mint">React Native</span>, and{' '}
+                <span className="italic text-accent-mint">Node.js</span>.
               </p>
             </AnimatedSection>
 
             <AnimatedSection delay={0.2}>
               <div className="space-y-5 text-body text-text-secondary leading-relaxed max-w-2xl">
                 <p>
-                  I'm a Software Engineer with 12 months of internship experience across
-                  full-stack web and cross-platform mobile development, building production
-                  applications using React.js, React Native, Node.js, Express.js, MongoDB, and REST APIs.
+                  I'm a Software Developer with a Bachelor of Engineering in Information Technology.
+                  I completed my degree in July 2026.
                 </p>
                 <p>
-                  At{' '}
-                  <span className="text-text-primary">Climekare Sustainability</span> and{' '}
-                  <span className="text-text-primary">Athena Automation</span>, I engineered
-                  full-stack web and mobile apps, developed 10+ RESTful APIs with secure JWT/RBAC authentication,
-                  optimized database queries by 30%, and cut development timelines by 40%
-                  through a reusable component architecture.
+                  I work full-time as a Software Developer Intern at{' '}
+                  <span className="text-text-primary">Glaze Rocks Pvt. Ltd.</span> and part-time
+                  as an AI Full Stack Developer at{' '}
+                  <span className="text-text-primary">Guru AI Technologies</span>, where I work remotely.
                 </p>
                 <p>
-                  My work spans an end-to-end blockchain carbon-credit tokenization platform with ERC-1155
-                  smart contracts and IPFS storage, and a cross-platform offline music player with SQLite
-                  indexing, FlatList virtualization, and AI genre classification via Llama 3.3 70B (Groq API).
+                  At Climekare Sustainability, I developed REST APIs, implemented authentication,
+                  and designed MongoDB schemas. At Athena Automation, I built responsive mobile
+                  interfaces with React Native. I also enjoy building backend services with
+                  Node.js and Express.js.
                 </p>
               </div>
             </AnimatedSection>

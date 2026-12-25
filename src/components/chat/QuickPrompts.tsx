@@ -8,13 +8,13 @@ interface QuickPromptsProps {
 
 const PROMPTS = [
   { cmd: './projects', label: 'Top Projects', prompt: 'Tell me about Harshvardhan’s top projects and architecture.' },
-  { cmd: './experience', label: 'Experience', prompt: 'What is Harshvardhan’s industry work experience and internships?' },
+  { cmd: './experience', label: 'Experience', prompt: 'What are Harshvardhan’s current roles and previous internships?' },
   { cmd: './skills', label: 'Tech Stack', prompt: 'What technologies, frameworks, and tools does he specialize in?' },
   { cmd: './blockchain', label: 'Web3 & Carbon', prompt: 'Tell me about his blockchain & carbon credit tokenization work.' },
   { cmd: './mobile', label: 'React Native', prompt: 'What mobile apps has he built using React Native and Expo?' },
   { cmd: './education', label: 'Education', prompt: 'What is his academic background, college, and CGPA?' },
   { cmd: 'cat resume.pdf', label: 'Resume', prompt: 'How can I download Harshvardhan’s resume?' },
-  { cmd: './contact', label: 'Contact', prompt: 'Is Harshvardhan available for full-time roles and how can I contact him?' },
+  { cmd: './contact', label: 'Contact', prompt: 'Is Harshvardhan open to selected opportunities, and how can I contact him?' },
 ];
 
 const QuickPromptsComponent = ({ onSelectPrompt, disabled }: QuickPromptsProps) => {

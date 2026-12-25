@@ -98,15 +98,14 @@ const Navigation = ({ activeSection }: NavigationProps) => {
           <button
             id="theme-toggle-btn"
             onClick={toggleTheme}
-            className="p-1.5 sm:p-2 rounded-full text-text-secondary hover:text-accent-mint hover:bg-bg-elevated/70 border border-transparent hover:border-border transition-all duration-300 flex items-center justify-center cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-full text-text-secondary hover:text-accent-mint hover:bg-bg-elevated/70 border border-transparent hover:border-border transition-colors duration-300 flex items-center justify-center cursor-pointer"
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
             title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
           >
-            {theme === 'dark' ? (
-              <Sun size={16} className="text-accent-mint transition-transform duration-300 hover:rotate-45" />
-            ) : (
-              <Moon size={16} className="text-accent-default transition-transform duration-300 hover:-rotate-12" />
-            )}
+            <span className="theme-icon" aria-hidden="true">
+              <Sun size={16} className="text-accent-mint hover:rotate-45" />
+              <Moon size={16} className="text-accent-default hover:-rotate-12" />
+            </span>
           </button>
 
           {/* Mobile menu button */}
@@ -188,7 +187,10 @@ const Navigation = ({ activeSection }: NavigationProps) => {
                   className="inline-flex items-center gap-2 px-5 py-2.5 font-mono text-label uppercase text-text-secondary hover:text-text-primary border border-border rounded-full hover:border-border-hover transition-colors"
                   aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
                 >
-                  {theme === 'dark' ? <Sun size={14} className="text-accent-mint" /> : <Moon size={14} className="text-accent-mint" />}
+                  <span className="theme-icon text-accent-mint" aria-hidden="true">
+                    <Sun size={14} />
+                    <Moon size={14} />
+                  </span>
                   <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
                 </button>
               </motion.div>

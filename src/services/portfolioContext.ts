@@ -43,8 +43,7 @@ export function buildPortfolioSystemPrompt(): string {
     (proj) => `- **${proj.title}** (${proj.year}) [${proj.category || 'Project'}]
   • Solution: ${proj.solution}
   • Impact: ${proj.impact}
-  • Stack: ${proj.tags.join(', ')}
-  • GitHub: ${proj.github}${proj.demo ? ` | Demo: ${proj.demo}` : ''}`
+  • Stack: ${proj.tags.join(', ')}${proj.github ? `\n  • GitHub: ${proj.github}` : ''}${proj.demo ? `${proj.github ? ' | ' : '\n  • '}Demo: ${proj.demo}` : ''}`
   ).join('\n');
 
   const skillsText = SKILL_CATEGORIES.map(
@@ -57,13 +56,13 @@ Respond concisely, knowledgeably, and professionally using Markdown. Always grou
 
 ### PROFILE:
 - Name: ${PERSONAL.fullName} (${PERSONAL.name})
-- Headline: ${PERSONAL.headline}
+- Headline: ${PERSONAL.headline} | Full-Stack Web & Mobile Development
 - Location: ${PERSONAL.location} | Email: ${PERSONAL.email} | Phone: ${PERSONAL.phone}
 - Availability: ${PERSONAL.availability} | Focus: ${PERSONAL.currentFocus}
 - GitHub: ${SOCIAL.github} | LinkedIn: ${SOCIAL.linkedin} | Resume: ${PERSONAL.resumeUrl}
 
 ### EDUCATION & ACHIEVEMENTS:
-- ${EDUCATION_DATA.degree} — ${EDUCATION_DATA.college} (${EDUCATION_DATA.period}, CGPA: ${EDUCATION_DATA.cgpa})
+- Completed ${EDUCATION_DATA.degree} — ${EDUCATION_DATA.college} (${EDUCATION_DATA.period}, CGPA: ${EDUCATION_DATA.cgpa})
 - Achievements: ${EDUCATION_DATA.achievements.map((a) => `${a.title}: ${a.description}`).join('; ')}
 
 ### WORK EXPERIENCE:
@@ -109,31 +108,31 @@ Key highlights on his resume:
 - B.E. in Information Technology (2022–2026, CGPA 7.09)
 - Full Stack Developer Intern at Climekare Sustainability (React, Node, Express, MongoDB, Solidity ERC-1155)
 - Front-end Developer Intern at Athena Automation (React Native, reusable UI components)
-- Multiple production-grade Web3, Mobile, and Full-Stack projects`;
+- Web and mobile projects, including a blockchain-based carbon credit platform`;
   }
 
   // Projects
   if (q.includes('project') || q.includes('built') || q.includes('portfolio') || q.includes('work')) {
-    const list = PROJECTS.map((p, i) => `${i + 1}. **${p.title}** (${p.year})\n   *${p.subtitle}*\n   - ${p.solution}\n   - **GitHub**: [Repository Link](${p.github})`).join('\n\n');
+    const list = PROJECTS.map((p, i) => `${i + 1}. **${p.title}** (${p.year})\n   *${p.subtitle}*\n   - ${p.solution}${p.github ? `\n   - **GitHub**: [Repository Link](${p.github})` : ''}${p.demo && !p.github ? `\n   - **Live Demo**: [View Live Demo](${p.demo})` : ''}`).join('\n\n');
     return `Here are the key projects engineered by Harshvardhan:\n\n${list}\n\nWould you like more details on any specific project, such as the **Blockchain Carbon Credit Platform**, **FotoOwl Gallery**, **Offline Music Player**, or **Monopoly Ultimate Banking**?`;
   }
 
   // Experience / Internships
   if (q.includes('experience') || q.includes('intern') || q.includes('company') || q.includes('job') || q.includes('climekare') || q.includes('athena') || q.includes('certificate')) {
-    const list = EXPERIENCES.map((e) => `🏢 **${e.role}** at **${e.company}** (${e.period})\n- ${e.description}\n- **Impact**: ${e.achievements[1] || e.achievements[0]}\n- **Tech**: ${e.technologies.slice(0, 6).join(', ')}${e.certificateUrl ? `\n- 📜 **Certificate**: [View Completion Certificate](${e.certificateUrl})` : ''}`).join('\n\n');
+    const list = EXPERIENCES.map((e) => `🏢 **${e.role}** at **${e.company}** (${e.period})\n- ${e.description}${e.achievements.length ? `\n- **Impact**: ${e.achievements[1] || e.achievements[0]}` : ''}${e.technologies.length ? `\n- **Tech**: ${e.technologies.slice(0, 6).join(', ')}` : ''}${e.certificateUrl ? `\n- 📜 **Certificate**: [View Completion Certificate](${e.certificateUrl})` : ''}`).join('\n\n');
     return `Harshvardhan has valuable industry engineering experience:\n\n${list}`;
   }
 
   // Skills / Tech stack
   if (q.includes('skill') || q.includes('stack') || q.includes('technolog') || q.includes('language') || q.includes('react') || q.includes('node') || q.includes('python')) {
     const cats = SKILL_CATEGORIES.map((c) => `- **${c.title}**: ${c.skills.join(', ')}`).join('\n');
-    return `Harshvardhan's core technical stack spans full-stack web, cross-platform mobile, and blockchain:\n\n${cats}\n\nHe has deep hands-on expertise building scalable REST APIs, responsive UIs in React & React Native, and Web3 smart contracts.`;
+    return `Harshvardhan focuses on full-stack web and mobile development. His skills include:\n\n${cats}`;
   }
 
   // Education / College / Degree
   if (q.includes('education') || q.includes('college') || q.includes('degree') || q.includes('university') || q.includes('cgpa') || q.includes('study')) {
     return `🎓 **Education & Academic Background**:
-- **Degree**: ${EDUCATION_DATA.degree}
+- **Degree**: ${EDUCATION_DATA.degree} (completed)
 - **Institution**: ${EDUCATION_DATA.college}
 - **Timeline**: ${EDUCATION_DATA.period}
 - **CGPA**: **${EDUCATION_DATA.cgpa}**
@@ -157,7 +156,7 @@ Harshvardhan engineered a **Blockchain-Based Carbon Credit Tokenization Platform
   // Mobile / React Native
   if (q.includes('mobile') || q.includes('react native') || q.includes('expo') || q.includes('app') || q.includes('android') || q.includes('ios') || q.includes('monopoly')) {
     return `📱 **Mobile Development Experience**:
-Harshvardhan has extensive experience building cross-platform apps with React Native & Expo:
+Harshvardhan builds cross-platform apps with React Native and Expo:
 1. **FotoOwl Gallery**: High-performance photo discovery app built with Expo SDK 57, NativeWind, Zustand, 2-column infinite scroll, debounced search, per-user scoped favorites, and native sharing.
 2. **Monopoly Ultimate Banking**: Modern offline-first virtual companion unit built with Expo SDK 57, TypeScript, and AsyncStorage supporting dynamic 5-level rent, auctions, and 23 Event Cards.
 3. **Offline Music Player**: Local-first audio player managing 2000+ songs, SQLite indexing for 4000+ files, AI genre classification via Groq API (Llama 3.3 70B), and TCP socket P2P file sharing.
@@ -171,21 +170,21 @@ Harshvardhan has extensive experience building cross-platform apps with React Na
 ${PERSONAL.summary}
 
 Highlights:
-- 🚀 **Full-Stack Web**: React.js, Node.js, Express.js, MongoDB, RESTful APIs
+- 🚀 **Full-Stack Web**: React.js, JavaScript, TypeScript, Node.js, Express.js, Python, RESTful APIs
 - 📱 **Mobile**: React Native, Expo, NativeWind, Zustand
-- ⛓️ **Web3**: Solidity, ERC-1155, IPFS, Hardhat
-- 🎓 **Education**: B.E. in IT (2022–2026, CGPA 7.09)
+- 🗄️ **Databases**: MongoDB, MySQL, SQLite, Oracle
+- 🎓 **Education**: Completed B.E. in Information Technology (2022–2026, CGPA 7.09)
 - 💼 **Status**: ${PERSONAL.availability}
 
 Feel free to ask about his **projects**, **work experience**, **skills**, or request his **resume**!`;
   }
 
   // Default fallback response
-  return `Harshvardhan Sawant is a Software Engineer & Full Stack Developer specializing in React.js, React Native, Node.js, MongoDB, and Web3/Blockchain.
+  return `Harshvardhan Sawant is a ${PERSONAL.headline} focused on full-stack web and mobile development. ${PERSONAL.summary}
 
 Here are a few things you can ask me:
 - **"Tell me about your top projects"**
-- **"What is your work experience at Climekare and Athena?"**
+- **"What are your current roles and previous internships?"**
 - **"What technologies and skills do you know?"**
 - **"What are your education and achievements?"**
 - **"How can I contact Harshvardhan or download his resume?"**

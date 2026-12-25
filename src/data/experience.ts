@@ -2,7 +2,9 @@ export interface Experience {
   company: string;
   role: string;
   period: string;
-  type: 'internship' | 'fulltime' | 'contract';
+  type: 'internship' | 'fulltime' | 'parttime' | 'contract';
+  workMode?: string;
+  current?: boolean;
   description: string;
   achievements: string[];
   technologies: string[];
@@ -10,6 +12,27 @@ export interface Experience {
 }
 
 export const EXPERIENCES: Experience[] = [
+  {
+    company: 'Glaze Rocks Pvt. Ltd.',
+    role: 'Software Developer Intern',
+    period: 'December 2026 — Present',
+    type: 'fulltime',
+    current: true,
+    description: 'Currently working full-time as a Software Developer Intern, contributing to software development and engineering initiatives.',
+    achievements: [],
+    technologies: [],
+  },
+  {
+    company: 'Guru AI Technologies',
+    role: 'AI Full Stack Developer',
+    period: 'November 2026 — Present',
+    type: 'parttime',
+    workMode: 'Remote',
+    current: true,
+    description: 'Currently working part-time and remote as an AI Full Stack Developer, contributing to ongoing software engineering efforts.',
+    achievements: [],
+    technologies: [],
+  },
   {
     company: 'Climekare Sustainability Private Limited',
     role: 'Full Stack Developer Intern',

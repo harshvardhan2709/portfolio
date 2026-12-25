@@ -7,6 +7,7 @@ import { EXPERIENCES } from '../data/experience';
 const TYPE_LABEL: Record<string, string> = {
   internship: 'Internship',
   fulltime: 'Full-time',
+  parttime: 'Part-time',
   contract: 'Contract',
 };
 
@@ -53,13 +54,18 @@ const Experience = () => {
                 {/* Content Card */}
                 <article className="p-6 sm:p-8 rounded-2xl bg-bg-surface/60 border border-border hover:border-border-hover hover:bg-bg-surface transition-all duration-300">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       <h3 className="font-serif text-heading-sm sm:text-heading text-text-primary group-hover:text-accent-mint transition-colors duration-300">
                         {exp.role}
                       </h3>
                       <span className="font-mono text-label uppercase text-accent-mint border border-accent/30 bg-accent/10 rounded-full px-2.5 py-0.5">
-                        {TYPE_LABEL[exp.type]}
+                        {TYPE_LABEL[exp.type]}{exp.workMode ? ` · ${exp.workMode}` : ''}
                       </span>
+                      {exp.current && (
+                        <span className="font-mono text-label uppercase text-accent-mint border border-accent/30 bg-accent/10 rounded-full px-2.5 py-0.5">
+                          Currently Working
+                        </span>
+                      )}
                     </div>
                     <span className="font-mono text-caption text-text-muted whitespace-nowrap">
                       {exp.period}
@@ -85,41 +91,45 @@ const Experience = () => {
                     )}
                   </div>
 
-                  <p className="text-body text-text-secondary leading-relaxed mb-6">
+                  <p className={`text-body text-text-secondary leading-relaxed${exp.achievements.length > 0 || exp.technologies.length > 0 ? ' mb-6' : ''}`}>
                     {exp.description}
                   </p>
 
                   {/* Key Contributions */}
-                  <div className="space-y-2.5 mb-6">
-                    <p className="font-mono text-label uppercase tracking-wider text-text-muted">
-                      Key Contributions
-                    </p>
-                    <ul className="space-y-2.5">
-                      {exp.achievements.map((achievement, i) => (
-                        <li key={i} className="flex items-start gap-3 text-caption text-text-secondary leading-relaxed">
-                          <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-accent-mint/70 flex-shrink-0" aria-hidden="true" />
-                          <span>{achievement}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  {exp.achievements.length > 0 && (
+                    <div className="space-y-2.5 mb-6">
+                      <p className="font-mono text-label uppercase tracking-wider text-text-muted">
+                        Key Contributions
+                      </p>
+                      <ul className="space-y-2.5">
+                        {exp.achievements.map((achievement, i) => (
+                          <li key={i} className="flex items-start gap-3 text-caption text-text-secondary leading-relaxed">
+                            <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-accent-mint/70 flex-shrink-0" aria-hidden="true" />
+                            <span>{achievement}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
 
                   {/* Tech stack badge pills */}
-                  <div>
-                    <p className="font-mono text-label uppercase tracking-wider text-text-muted mb-2.5">
-                      Technologies
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {exp.technologies.map((tech) => (
-                        <span
-                          key={tech}
-                          className="font-mono text-caption px-2.5 py-1 rounded-md bg-bg-elevated border border-border text-text-secondary hover:text-text-primary hover:border-accent-mint/40 transition-colors"
-                        >
-                          {tech}
-                        </span>
-                      ))}
+                  {exp.technologies.length > 0 && (
+                    <div>
+                      <p className="font-mono text-label uppercase tracking-wider text-text-muted mb-2.5">
+                        Technologies
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {exp.technologies.map((tech) => (
+                          <span
+                            key={tech}
+                            className="font-mono text-caption px-2.5 py-1 rounded-md bg-bg-elevated border border-border text-text-secondary hover:text-text-primary hover:border-accent-mint/40 transition-colors"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </article>
               </motion.div>
             ))}

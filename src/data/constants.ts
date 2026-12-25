@@ -3,15 +3,15 @@ export const PERSONAL = {
   name: 'Harshvardhan Sawant',
   fullName: 'Harshvardhan Uttam Sawant',
   firstName: 'Harshvardhan',
-  headline: 'Software Engineer & Full Stack Developer',
-  tagline: 'Software Engineer with experience across full-stack web and cross-platform mobile development.',
-  summary: 'Software Engineer with experience across full-stack web and cross-platform mobile development. Built production applications using React.js, React Native, Node.js, Express.js, MongoDB, and REST APIs. Experience with JWT-based authentication, role-based authorization, database schema design, and query optimization. B.E. Information Technology, 2026.',
+  headline: 'Software Developer',
+  tagline: 'I work full-time as a Software Developer Intern at Glaze Rocks Pvt. Ltd. and part-time as an AI Full Stack Developer at Guru AI Technologies. I build web and mobile apps, develop backend systems, and integrate APIs.',
+  summary: 'He works full-time as a Software Developer Intern at Glaze Rocks Pvt. Ltd. and part-time remotely as an AI Full Stack Developer at Guru AI Technologies. He builds full-stack web and mobile applications, develops backend systems, and integrates APIs.',
   email: 'sawantharsh2022@gmail.com',
   phone: '+91 9322758958',
   location: 'Pune, Maharashtra, India',
-  availability: 'Open to full-time roles & engineering opportunities',
+  availability: 'Open to Selected Opportunities',
   resumeUrl: '/HARSHVARDHAN_SAWANT.pdf',
-  currentFocus: 'Full-stack Web & Mobile Applications and Blockchain Credit Tokenization',
+  currentFocus: 'Full-Stack Web & Mobile Application Development',
 } as const;
 
 export const SOCIAL = {
